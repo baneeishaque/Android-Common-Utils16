@@ -16,6 +16,7 @@ public class PassBookEntryV2 {
     private int id;
     private String fromAccountFullName;
     private String toAccountFullName;
+    private String rowDetail;
 
     public PassBookEntryV2(Date insertionDate, String particulars, String firstAccountName, String secondAccountName, double creditAmount, double debitAmount, double balance, int fromAccountId, int toAccountId, int id, String fromAccountFullName, String toAccountFullName) {
         this.insertionDate = insertionDate;
@@ -86,6 +87,14 @@ public class PassBookEntryV2 {
 
     public void setId(int id) {
         this.id = id;
+    }
+
+    public String getRowDetail() {
+        return rowDetail;
+    }
+
+    public void setRowDetail(String rowDetail) {
+        this.rowDetail = rowDetail;
     }
 
     public double getDebitAmount() {

@@ -1,8 +1,10 @@
 package ndk.utils_android16.widgets.pass_book;
 
 import android.content.Context;
+import android.graphics.Color;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import java.util.List;
@@ -37,7 +39,7 @@ public class Pass_Book_TableView_Data_Adapter_v2 extends LongPressAwareTableData
                 renderedView = renderString(DateUtils1.normalDateTimeShortYearFormat.format(passBookEntryV2.getInsertionDate()));
                 break;
             case 1:
-                renderedView = renderString(passBookEntryV2.getParticulars());
+                renderedView = renderParticulars(passBookEntryV2);
                 break;
             case 2:
                 renderedView = renderString(String.valueOf(passBookEntryV2.getSecondAccountName()));
@@ -60,6 +62,32 @@ public class Pass_Book_TableView_Data_Adapter_v2 extends LongPressAwareTableData
     public View getLongPressCellView(int rowIndex, int columnIndex, ViewGroup parentView) {
 
         return getDefaultCellView(rowIndex, columnIndex, parentView);
+    }
+
+    private View renderParticulars(final PassBookEntryV2 passBookEntryV2) {
+
+        if (passBookEntryV2.getRowDetail() == null || passBookEntryV2.getRowDetail().isEmpty()) {
+
+            return renderString(passBookEntryV2.getParticulars());
+        }
+
+        final LinearLayout particularsLayout = new LinearLayout(getContext());
+        particularsLayout.setOrientation(LinearLayout.VERTICAL);
+        particularsLayout.setPadding(20, 10, 20, 10);
+
+        final TextView particularsTextView = new TextView(getContext());
+        particularsTextView.setText(passBookEntryV2.getParticulars());
+        particularsTextView.setTextColor(BLACK);
+        particularsTextView.setTextSize(TEXT_SIZE);
+        particularsLayout.addView(particularsTextView);
+
+        final TextView rowDetailTextView = new TextView(getContext());
+        rowDetailTextView.setText(passBookEntryV2.getRowDetail());
+        rowDetailTextView.setTextColor(Color.GRAY);
+        rowDetailTextView.setTextSize(TEXT_SIZE - 3);
+        particularsLayout.addView(rowDetailTextView);
+
+        return particularsLayout;
     }
 
     private View renderString(final String value) {
