@@ -25,6 +25,7 @@ import ndk.utils_android16.JsonUtils;
 import ndk.utils_android16.Pass_Book_Utils;
 import ndk.utils_android16.models.sortable_tableView.pass_book.PassBookEntry;
 import ndk.utils_android16.models.sortable_tableView.pass_book.PassBookEntryV2;
+import ndk.utils_android16.widgets.pass_book.RowDetailProvider;
 import ndk.utils_android16.widgets.pass_book.PassBookTableView;
 import ndk.utils_android16.widgets.pass_book.PassBookTableViewV2;
 
@@ -42,6 +43,7 @@ public class LoadPassBookTask extends AsyncTask<Void, Void, String[]> {
     private Pair[] nameValuePair;
     private boolean v2Flag, sortFlag;
     private String currentAccountId;
+    private RowDetailProvider rowDetailProvider = transactionRow -> transactionRow.isNull("row_detail") ? "" : transactionRow.optString("row_detail", "");
 
     public LoadPassBookTask(String url, AppCompatActivity currentActivity, ProgressBar progressBar, View scrollView, String applicationName, PassBookTableView passBookTableView, Pair[] nameValuePair) {
 
@@ -168,6 +170,14 @@ public class LoadPassBookTask extends AsyncTask<Void, Void, String[]> {
         }
     }
 
+    public void setRowDetailProvider(RowDetailProvider rowDetailProvider) {
+
+        if (rowDetailProvider != null) {
+
+            this.rowDetailProvider = rowDetailProvider;
+        }
+    }
+
     public void enterTransactions(JSONArray jsonArray, ArrayList<PassBookEntryV2> passBookEntryV2s, int jsonArrayStartIndex) {
 
         float balance = 0;
@@ -180,7 +190,7 @@ public class LoadPassBookTask extends AsyncTask<Void, Void, String[]> {
                     balance = balance - Float.parseFloat(jsonArray.getJSONObject(i).getString("amount"));
 
                     PassBookEntryV2 passBookEntryV2Debit = new PassBookEntryV2(mySqlDateTimeFormat.parse(jsonArray.getJSONObject(i).getString("event_date_time")), jsonArray.getJSONObject(i).getString("particulars"), jsonArray.getJSONObject(i).getString("from_account_name"), jsonArray.getJSONObject(i).getString("to_account_name"), 0, Double.parseDouble(jsonArray.getJSONObject(i).getString("amount")), balance, jsonArray.getJSONObject(i).getInt("from_account_id"), jsonArray.getJSONObject(i).getInt("to_account_id"), jsonArray.getJSONObject(i).getInt("id"), jsonArray.getJSONObject(i).getString("from_account_full_name"), jsonArray.getJSONObject(i).getString("to_account_full_name"));
-                    passBookEntryV2Debit.setRowDetail(jsonArray.getJSONObject(i).isNull("row_detail") ? "" : jsonArray.getJSONObject(i).optString("row_detail", ""));
+                    passBookEntryV2Debit.setRowDetail(rowDetailProvider.getRowDetail(jsonArray.getJSONObject(i)));
                     passBookEntryV2s.add(0, passBookEntryV2Debit);
 
                 } else {
@@ -188,7 +198,7 @@ public class LoadPassBookTask extends AsyncTask<Void, Void, String[]> {
                     balance = balance + Float.parseFloat(jsonArray.getJSONObject(i).getString("amount"));
 
                     PassBookEntryV2 passBookEntryV2Credit = new PassBookEntryV2(mySqlDateTimeFormat.parse(jsonArray.getJSONObject(i).getString("event_date_time")), jsonArray.getJSONObject(i).getString("particulars"), jsonArray.getJSONObject(i).getString("to_account_name"), jsonArray.getJSONObject(i).getString("from_account_name"), Double.parseDouble(jsonArray.getJSONObject(i).getString("amount")), 0, balance, jsonArray.getJSONObject(i).getInt("from_account_id"), jsonArray.getJSONObject(i).getInt("to_account_id"), jsonArray.getJSONObject(i).getInt("id"), jsonArray.getJSONObject(i).getString("from_account_full_name"), jsonArray.getJSONObject(i).getString("to_account_full_name"));
-                    passBookEntryV2Credit.setRowDetail(jsonArray.getJSONObject(i).isNull("row_detail") ? "" : jsonArray.getJSONObject(i).optString("row_detail", ""));
+                    passBookEntryV2Credit.setRowDetail(rowDetailProvider.getRowDetail(jsonArray.getJSONObject(i)));
                     passBookEntryV2s.add(0, passBookEntryV2Credit);
                 }
             }
